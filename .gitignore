@@ -1,0 +1,9 @@
+.venv/
+.env
+.env.*
+!.env.example
+SETUP-LOCAL.md
+__pycache__/
+.pytest_cache/
+*.py[cod]
+tempCodeRunnerFile.py
