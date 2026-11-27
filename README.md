@@ -1,5 +1,7 @@
 # 🔥 Assistente de Queimadas
 
+[![Tests](https://github.com/RaianeBatista/assistente-queimadas/actions/workflows/tests.yml/badge.svg)](https://github.com/RaianeBatista/assistente-queimadas/actions/workflows/tests.yml)
+
 Assistente de IA que combina **dados quase em tempo real de focos de calor** com **RAG** (busca em documentos oficiais) para responder perguntas sobre queimadas na Região Norte do Brasil, sempre citando a fonte.
 
 > **Status: em desenvolvimento.** A consulta e filtragem de focos (NASA FIRMS + IBGE) e a gravação no Supabase já funcionam. RAG e API serão desenvolvidos nas próximas etapas.
@@ -41,6 +43,9 @@ Os dados de queimadas são públicos, mas ficam espalhados entre satélites, pai
 ## Estrutura
 
 ```text
+.github/
+  workflows/
+    tests.yml
 src/
   db.py
   inpe_client.py
