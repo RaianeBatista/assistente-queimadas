@@ -4,7 +4,7 @@
 
 Assistente de IA que combina **dados quase em tempo real de focos de calor** com **RAG** (busca em documentos oficiais) para responder perguntas sobre queimadas na Região Norte do Brasil, sempre citando a fonte.
 
-> **Status: em desenvolvimento.** A consulta e filtragem de focos (NASA FIRMS + IBGE) e a gravação no Supabase já funcionam. RAG e API serão desenvolvidos nas próximas etapas.
+> **Status: em desenvolvimento.** A consulta e filtragem de focos (NASA FIRMS + IBGE), a gravação no Supabase e o pipeline inicial de RAG já funcionam. API e painel ainda estão no roadmap; as respostas do RAG continuam em avaliação.
 
 ## O problema
 
@@ -17,6 +17,9 @@ Os dados de queimadas são públicos, mas ficam espalhados entre satélites, pai
 - Aceita nomes de município com ou sem acento e com qualquer combinação de maiúsculas.
 - Converte os focos para o formato da tabela e grava em lotes no **Supabase**, usando upsert para evitar duplicatas.
 - Falhas de rede e de API geram mensagens de erro que **não expõem a chave de acesso**.
+- Extrai boletins em PDF, divide o texto em trechos por página, gera embeddings localmente com **Ollama** e os indexa no **Supabase pgvector**.
+- Busca trechos por similaridade semântica e usa **Groq** para gerar respostas com referências a documento e página.
+- Inclui avaliações iniciais de recuperação e de respostas. Elas já detectaram erros de associação entre bioma e contagem e de citação, então os resultados ainda precisam de revisão.
 
 ## Roadmap
 
@@ -24,10 +27,11 @@ Os dados de queimadas são públicos, mas ficam espalhados entre satélites, pai
 - [ ] Cliente das APIs de queimadas (INPE e Painel do Fogo/Censipam)
 - [x] Testes automatizados (pytest) para filtros e conversão de registros
 - [x] Armazenamento no Supabase (Postgres + pgvector)
-- [ ] Ingestão de boletins e documentos oficiais (chunking e embeddings)
-- [ ] Assistente com RAG e citação de fontes
+- [x] Ingestão de boletins e documentos oficiais (chunking e embeddings)
+- [x] Assistente inicial com RAG e referências a fontes
+- [x] Avaliação inicial da recuperação e das respostas
+- [ ] Melhorar a confiabilidade factual do RAG e validar citações em cada afirmação
 - [ ] API (FastAPI) e painel com mapa
-- [ ] Conjunto de avaliação do assistente (fidelidade às fontes, alucinação)
 
 ## Fontes de dados
 
