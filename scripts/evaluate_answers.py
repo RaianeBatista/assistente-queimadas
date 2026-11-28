@@ -6,7 +6,7 @@ from typing import Any
 
 from src.db import get_client
 from src.document_rag import search_similar_chunks
-from src.groq_client import answer_with_groq
+from src.groq_client import GroundedAnswerValidationError, answer_with_groq
 from scripts.evaluate_retrieval import load_cases, normalize_text
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +45,13 @@ def score_answer(
         )
         for alternatives in checks.get("must_cite_any", [])
     )
+    cited_term_groups_pass = all(
+        any(
+            all(normalize_text(term) in sentence for term in term_group)
+            for sentence in cited_sentences
+        )
+        for term_group in checks.get("must_cite_together", [])
+    )
     forbidden_terms_pass = not any(
         normalize_text(term) in normalized_answer
         for term in checks["must_not_include"]
@@ -61,6 +68,7 @@ def score_answer(
         "required_terms": required_terms_pass,
         "forbidden_terms": forbidden_terms_pass,
         "key_claims_cited": cited_claims_pass,
+        "related_claims_cited_together": cited_term_groups_pass,
         "citation_labels_valid": valid_citations_pass,
         "expected_source_cited": expected_source_cited,
     }
@@ -108,7 +116,20 @@ def main() -> None:
             results.append({"id": case["id"], "passed": False, "checks": {}})
             continue
 
-        answer, sources = answer_with_groq(case["question"], chunks)
+        try:
+            answer, sources = answer_with_groq(case["question"], chunks)
+        except GroundedAnswerValidationError as exc:
+            print(f"\n--- {case['id']} ---")
+            print(f"Resposta bloqueada pela validação: {exc}")
+            results.append(
+                {
+                    "id": case["id"],
+                    "passed": False,
+                    "checks": {"grounded_output": False},
+                }
+            )
+            continue
+
         score = score_answer(case, answer, sources)
         results.append(score)
         print(f"\n--- {case['id']} ---")

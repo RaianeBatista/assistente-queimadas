@@ -58,3 +58,25 @@ def test_score_answer_fails_when_number_or_source_citation_is_wrong():
     assert score["checks"]["key_claims_cited"] is False
     assert score["checks"]["citation_labels_valid"] is False
     assert score["checks"]["expected_source_cited"] is False
+
+
+def test_score_answer_requires_related_terms_in_the_same_cited_sentence():
+    case = {
+        "id": "case",
+        "expected_source": "boletim.pdf",
+        "answer_checks": {
+            "must_include_any": [],
+            "must_not_include": [],
+            "must_cite_any": [],
+            "must_cite_together": [["59", "Amazônia"]],
+            "citation_pages": [3],
+        },
+    }
+    sources = [{"label": "S1", "source_file": "boletim.pdf", "page_number": 3}]
+
+    answer = "Há 59 eventos ativos [S1]. O texto menciona a Amazônia [S1]."
+
+    score = score_answer(case, answer, sources)
+
+    assert score["passed"] is False
+    assert score["checks"]["related_claims_cited_together"] is False

@@ -125,6 +125,10 @@
         ["59"],
         ["1.481 ocorrências", "1481 ocorrências"]
       ],
+      "must_cite_together": [
+        ["59", "amazônia"],
+        ["1.481", "ocorrências"]
+      ],
       "citation_pages": [1, 2, 3, 4]
     }
   }

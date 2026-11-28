@@ -120,7 +120,16 @@ Mantenha `SUPABASE_SECRET_KEY` somente no `.env`; nunca a use em código cliente
 O pipeline extrai texto com `pypdf`, divide o conteúdo em trechos com sobreposição
 e gera embeddings localmente com o Ollama e o modelo multilíngue `embeddinggemma`.
 Os vetores e os metadados de arquivo/página ficam no Supabase com pgvector.
-O Groq recebe somente a pergunta e os trechos recuperados para redigir a resposta.
+Quando os trechos recuperados indicam divergência entre o título da seção e o
+bioma citado no parágrafo, perguntas que pedem um total agregado recebem uma
+resposta determinística que apresenta os valores separadamente e não calcula um
+total não confiável. Nos demais casos, o Groq recebe somente a pergunta e os
+trechos recuperados e devolve afirmações com citações literais de apoio em
+formato estruturado. O programa verifica se cada citação existe no trecho
+indicado e acrescenta os rótulos `[S#]`; tenta corrigir uma resposta com
+evidências inválidas uma vez e bloqueia a saída se a validação continuar
+falhando. Essa checagem confirma a origem do texto citado, mas não substitui a
+avaliação semântica da afirmação.
 
 1. Instale a nova dependência e baixe o modelo local:
 

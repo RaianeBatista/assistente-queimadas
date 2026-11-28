@@ -3,7 +3,7 @@ import sys
 
 from src.db import get_client
 from src.document_rag import search_similar_chunks
-from src.groq_client import answer_with_groq
+from src.groq_client import GroundedAnswerValidationError, answer_with_groq
 
 
 def main() -> None:
@@ -24,7 +24,11 @@ def main() -> None:
         print("Não encontrei trechos. Confira se os PDFs já foram indexados.")
         return
 
-    answer, sources = answer_with_groq(args.question, chunks)
+    try:
+        answer, sources = answer_with_groq(args.question, chunks)
+    except GroundedAnswerValidationError as exc:
+        parser.exit(1, f"Resposta não exibida: {exc}\n")
+
     print(answer)
     print("\nTrechos consultados:")
     for source in sources:
