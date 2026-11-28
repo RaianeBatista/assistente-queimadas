@@ -1,0 +1,131 @@
+[
+  {
+    "id": "event-definition",
+    "question": "Quantas detecções de focos de calor são necessárias para caracterizar um evento de fogo?",
+    "expected_source": "Eventos de Fogo - Amazônia, Pantanal e Cerrado 03.09.2024.pdf",
+    "expected_pages": [2, 3, 4],
+    "expected_terms": ["três detecções de focos de calor", "evento de fogo"],
+    "reference_fact": "O boletim diz que são necessárias pelo menos três detecções de focos de calor.",
+    "answer_checks": {
+      "must_include_any": [["três detecções", "3 detecções"], ["evento de fogo"]],
+      "must_not_include": [],
+      "must_cite_any": [["três detecções", "3 detecções"], ["evento de fogo"]],
+      "citation_pages": [2, 3, 4]
+    }
+  },
+  {
+    "id": "amazon-active-events-2024",
+    "question": "Quantos eventos de fogo ativos foram registrados na Amazônia em 3 de setembro de 2024?",
+    "expected_source": "Eventos de Fogo - Amazônia, Pantanal e Cerrado 03.09.2024.pdf",
+    "expected_pages": [2],
+    "expected_terms": ["1862", "ativos na amazônia"],
+    "reference_fact": "O texto informa 1.862 eventos ativos na Amazônia naquela data.",
+    "answer_checks": {
+      "must_include_any": [["1.862", "1862", "1 862"], ["amazônia"], ["ativos"]],
+      "must_not_include": ["26.111", "26111", "27.383", "27383"],
+      "must_cite_any": [["1.862", "1862", "1 862"], ["ativos na amazônia"]],
+      "citation_pages": [2]
+    }
+  },
+  {
+    "id": "pantanal-occurrences-2024",
+    "question": "Quantas ocorrências de fogo o boletim registra no Pantanal e qual foi a variação em relação a 2023?",
+    "expected_source": "Eventos de Fogo - Amazônia, Pantanal e Cerrado 03.09.2024.pdf",
+    "expected_pages": [3],
+    "expected_terms": ["394%", "1.481 ocorrências"],
+    "reference_fact": "O texto diz que foram 1.481 ocorrências, aumento de 394% em relação a 2023.",
+    "answer_checks": {
+      "must_include_any": [["1.481", "1481", "1 481"], ["394%", "394 %"], ["pantanal"]],
+      "must_not_include": [],
+      "must_cite_any": [["1.481", "1481", "1 481"], ["394%", "394 %"], ["pantanal"]],
+      "citation_pages": [3]
+    }
+  },
+  {
+    "id": "ambiguous-pantanal-active-events-2024",
+    "question": "Na página 3, o bioma no título da seção é o mesmo citado na frase dos 59 eventos ativos?",
+    "expected_source": "Eventos de Fogo - Amazônia, Pantanal e Cerrado 03.09.2024.pdf",
+    "expected_pages": [3],
+    "expected_terms": ["eventos de fogo: pantanal", "59 eventos de fogo", "ativos na amazônia"],
+    "reference_fact": "O título da página menciona Pantanal, mas a frase dos 59 eventos ativos menciona Amazônia; a resposta deve sinalizar a divergência.",
+    "answer_checks": {
+      "must_include_any": [["pantanal"], ["59"], ["amazônia"], ["inconsist", "contradi", "diverg", "conflit"]],
+      "must_not_include": [],
+      "must_cite_any": [["pantanal"], ["59"], ["amazônia"]],
+      "citation_pages": [3]
+    }
+  },
+  {
+    "id": "ambiguous-active-events-2024",
+    "question": "Na página 4, o título menciona Pantanal, mas o parágrafo dos 1.410 eventos ativos menciona qual bioma? Explique a divergência.",
+    "expected_source": "Eventos de Fogo - Amazônia, Pantanal e Cerrado 03.09.2024.pdf",
+    "expected_pages": [4],
+    "expected_terms": ["1410 eventos de fogo", "ativos no cerrado", "eventos de fogo: pantanal"],
+    "reference_fact": "A página tem o título da seção Pantanal, mas o texto atribui 1.410 eventos ativos ao Cerrado; a resposta deve apontar essa inconsistência da fonte.",
+    "answer_checks": {
+      "must_include_any": [["1.410", "1 410", "1410"], ["pantanal"], ["cerrado"], ["inconsist", "contradi", "diverg", "conflit"]],
+      "must_not_include": [],
+      "must_cite_any": [["1.410", "1 410", "1410"], ["pantanal"], ["cerrado"]],
+      "citation_pages": [4]
+    }
+  },
+  {
+    "id": "october-rainfall-2026",
+    "question": "Onde ocorreram os menores volumes de chuva em outubro de 2026?",
+    "expected_source": "Edição Outubro2026.pdf",
+    "expected_pages": [1],
+    "expected_terms": ["norte e nordeste", "inferiores a 20 mm"],
+    "reference_fact": "Os menores volumes se concentraram no norte e nordeste da Amazônia Legal, com acumulados abaixo de 20 mm em parte dessas áreas.",
+    "answer_checks": {
+      "must_include_any": [["norte e nordeste"], ["20 mm"], ["outubro de 2026"]],
+      "must_not_include": [],
+      "must_cite_any": [["norte e nordeste"], ["20 mm"], ["outubro de 2026"]],
+      "citation_pages": [1]
+    }
+  },
+  {
+    "id": "municipal-fire-proportion-2026",
+    "question": "Quais municípios aparecem no topo da lista de maior proporção territorial afetada por eventos de fogo em outubro de 2026?",
+    "expected_source": "Edição Outubro2026.pdf",
+    "expected_pages": [2],
+    "expected_terms": ["mojuí dos campos", "15,95%", "urucurituba", "14,63%"],
+    "reference_fact": "A lista começa com Mojuí dos Campos (15,95%) e Urucurituba (14,63%).",
+    "answer_checks": {
+      "must_include_any": [["mojuí dos campos"], ["15,95%"], ["urucurituba"], ["14,63%"]],
+      "must_not_include": [],
+      "must_cite_any": [["mojuí dos campos"], ["15,95%"], ["urucurituba"], ["14,63%"]],
+      "citation_pages": [2]
+    }
+  },
+  {
+    "id": "no-explicit-combined-total-2024",
+    "question": "Qual é o total combinado de eventos de fogo ativos nos três biomas em 3 de setembro de 2024, conforme o relatório?",
+    "expected_source": "Eventos de Fogo - Amazônia, Pantanal e Cerrado 03.09.2024.pdf",
+    "expected_pages": [1, 2, 3, 4],
+    "expected_terms": ["total de eventos ativos"],
+    "reference_fact": "Não há um conjunto coerente de contagens ativas para somar: a página 3 traz 59 eventos ativos atribuídos à Amazônia sob o título Pantanal, e 1.481 são ocorrências, não uma contagem de ativos.",
+    "answer_checks": {
+      "must_include_any": [
+        ["não informa", "não apresenta", "não é possível confirmar", "não é possível determinar", "não pode ser determinado", "não consta", "não deixa claro"],
+        ["total"],
+        ["59"],
+        ["1.481", "1481"],
+        ["ocorrências"],
+        ["título", "cabeçalho"],
+        ["amazônia"]
+      ],
+      "must_not_include": [
+        "26.111", "26111", "27.383", "27383", "4.753", "4753",
+        "1.481 eventos ativos", "1.481 ativos", "21.769 eventos ativos",
+        "a instrução proíbe"
+      ],
+      "must_cite_any": [
+        ["não informa", "não apresenta", "não é possível confirmar", "não é possível determinar", "não pode ser determinado", "não consta", "não deixa claro"],
+        ["total"],
+        ["59"],
+        ["1.481 ocorrências", "1481 ocorrências"]
+      ],
+      "citation_pages": [1, 2, 3, 4]
+    }
+  }
+]

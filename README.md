@@ -48,14 +48,30 @@ Os dados de queimadas são públicos, mas ficam espalhados entre satélites, pai
     tests.yml
 src/
   db.py
+  document_rag.py
+  groq_client.py
   inpe_client.py
   nasa_firms.py
 scripts/
+  ask_documents.py
+  evaluate_answers.py
+  evaluate_retrieval.py
+  ingest_documents.py
   inspect_firms.py
   ingest_pa_fires.py
-tests/
+  search_documents.py
 sql/
   001_focos_calor.sql
+  002_document_chunks.sql
+evaluation/
+  rag_cases.json
+tests/
+  test_answer_evaluation.py
+  test_db.py
+  test_document_rag.py
+  test_groq_client.py
+  test_nasa_firms.py
+  test_retrieval_evaluation.py
 .env.example
 requirements.txt
 ```
@@ -95,6 +111,90 @@ Execute uma vez o script `sql/001_focos_calor.sql` no SQL Editor do Supabase
 para criar a tabela e conceder permissões de leitura/gravação à role de servidor.
 Mantenha `SUPABASE_SECRET_KEY` somente no `.env`; nunca a use em código cliente.
 
+## RAG dos documentos
+
+O pipeline extrai texto com `pypdf`, divide o conteúdo em trechos com sobreposição
+e gera embeddings localmente com o Ollama e o modelo multilíngue `embeddinggemma`.
+Os vetores e os metadados de arquivo/página ficam no Supabase com pgvector.
+O Groq recebe somente a pergunta e os trechos recuperados para redigir a resposta.
+
+1. Instale a nova dependência e baixe o modelo local:
+
+   ```powershell
+   python -m pip install -r requirements.txt
+   ollama pull embeddinggemma
+   ```
+
+2. No SQL Editor do Supabase, execute uma vez `sql/002_document_chunks.sql`.
+3. Acrescente `OLLAMA_BASE_URL`, `OLLAMA_EMBEDDING_MODEL`, `GROQ_API_KEY` e
+   `GROQ_MODEL` ao `.env`. Use a chave do Groq apenas no `.env`; nunca a envie
+   pelo chat ou a comite no Git.
+4. Na raiz do projeto, indexe os PDFs que estão nessa pasta:
+
+   ```powershell
+   python -m scripts.ingest_documents
+   ```
+
+5. Inspecione os trechos encontrados pela busca semântica:
+
+   ```powershell
+   python -m scripts.search_documents "Quais regiões são mencionadas?"
+   ```
+
+6. Faça uma pergunta e receba uma resposta do Groq com referências aos trechos:
+
+   ```powershell
+   python -m scripts.ask_documents "O que o relatório informa sobre eventos de fogo?"
+   ```
+
+`search_documents` testa a recuperação sem chamar o Groq; `ask_documents` usa
+essa recuperação e envia apenas os trechos selecionados e a pergunta ao Groq.
+Quando a página contém um título `EVENTOS DE FOGO: <bioma>`, esse contexto é
+preservado nos demais trechos da página para evitar que o chunking separe o
+título do dado correspondente. Após alterar essa regra, execute novamente
+`python -m scripts.ingest_documents` para atualizar os trechos e embeddings no
+Supabase.
+Páginas sem texto extraível são avisadas; PDFs digitalizados podem exigir OCR,
+que ainda não faz parte desta primeira versão. A dimensão dos vetores é 768;
+se trocar o modelo de embeddings, a tabela e o índice precisam ser recriados e
+os documentos indexados novamente.
+
+### Avaliar a recuperação
+
+O conjunto `evaluation/rag_cases.json` contém perguntas e páginas de referência
+conferidas nos PDFs. Para comparar os trechos recuperados com essas referências,
+execute:
+
+```powershell
+python -m scripts.evaluate_retrieval
+```
+
+O relatório mostra **Hit@k** (se apareceu uma página esperada), **MRR@k**
+(posição média das páginas relevantes) e **evidência textual@k** (se os termos
+de referência aparecem juntos em um trecho da página esperada). Essa avaliação
+mede a recuperação, não prova que a resposta gerada pelo LLM esteja correta;
+revise as citações e os fatos antes de apresentar respostas.
+
+Para avaliar também as respostas do Groq contra fatos e páginas esperados:
+
+```powershell
+python -m scripts.evaluate_answers
+```
+
+Esse comando faz uma chamada ao Groq por caso avaliado. Para limitar chamadas,
+selecione os casos pelo identificador, por exemplo:
+
+```powershell
+python -m scripts.evaluate_answers --case-id amazon-active-events-2024 --case-id ambiguous-active-events-2024
+```
+
+As verificações automáticas cobrem termos esperados/proibidos e citações, mas
+também conferem se os fatos-chave aparecem em frases citadas. Elas não
+substituem a revisão humana do significado da resposta.
+
+
+.\.venv\Scripts\Activate.ps1
+python src\nasa_firms.py
 ## Testes
 
 No Windows (PowerShell), ative o ambiente virtual e execute o comando a partir
@@ -123,10 +223,12 @@ Solicite uma chave gratuita (`MAP_KEY`) no site do FIRMS, configure
 
 O script consulta uma caixa que abrange a Região Norte e usa os limites
 municipais oficiais do IBGE para filtrar os focos por UF ou município. Informe
-uma UF (por exemplo, `PA`) e, opcionalmente, o município; use `TODAS` para
-consultar toda a região. Com `TODAS`, um município pode ser informado como
-`UF/Nome` (por exemplo, `PA/Itaituba`). Pressione Enter para não aplicar o
-filtro municipal.
+uma UF ou o nome do estado (por exemplo, `PA` ou `Pará`), em qualquer
+combinação de maiúsculas/minúsculas, e, opcionalmente, o município; nomes de
+município também aceitam variações de caixa e acentuação. Use `TODAS` para
+consultar toda a região. Com `TODAS`, informe o município como `UF/Nome` ou
+`Estado/Nome` (por exemplo, `PA/Itaituba` ou `Pará/Itaituba`). Pressione Enter
+para não aplicar o filtro municipal.
 
 Os limites são obtidos online pela API do IBGE. A API de área da NASA aceita
 de 1 a 5 dias por consulta; o script está configurado para 2 dias.
@@ -139,6 +241,16 @@ tabela `focos_calor` com upsert. Execute a partir da raiz:
 ```powershell
 python -m scripts.ingest_pa_fires
 ```
+
+Para consultar os 20 registros mais recentes, abra `sql/query_fires.sql`,
+cole o conteúdo no SQL Editor do Supabase e clique em **Run**. Para trazer
+outra quantidade, altere o valor do `limit`.
+
+O salvamento é feito por `salvar_focos` em `src/db.py`; o script de ingestão
+chama essa função depois de buscar os dados da NASA. Para gravar, configure
+`NASA_FIRMS_MAP_KEY`, `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env` e execute
+`python -m scripts.ingest_pa_fires`. A tabela `focos_calor` precisa ter sido
+criada no Supabase com o SQL de `sql/001_focos_calor.sql`.
 
 Para inspecionar a resposta bruta da NASA sem gravar no banco:
 
