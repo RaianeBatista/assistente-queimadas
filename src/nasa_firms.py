@@ -49,6 +49,14 @@ def normalize_name(value: str) -> str:
     return "".join(char for char in normalized if unicodedata.category(char) != "Mn").casefold()
 
 
+def get_state_uf(value: str) -> str | None:
+    normalized = normalize_name(value)
+    for uf, name in NORTH_STATES.items():
+        if normalized in {normalize_name(uf), normalize_name(name)}:
+            return uf
+    return None
+
+
 def get_municipality_code(uf: str, municipality_name: str) -> str:
     url = f"{IBGE_BASE_URL}/v1/localidades/estados/{uf}/municipios"
     municipalities = request_json(url, "a lista de municípios do IBGE")
@@ -92,24 +100,34 @@ def choose_filters() -> tuple[str | None, str | None]:
 
     while True:
         state_choice = input(
-            "Digite uma UF para filtrar, ou TODAS para toda a Região Norte: "
-        ).strip().upper()
-        if state_choice in NORTH_STATES or state_choice in {"TODAS", "TODOS", "*"}:
+            "Digite a UF ou o nome do estado, ou TODAS para toda a Região Norte: "
+        ).strip()
+        if normalize_name(state_choice) in {"todas", "todos", "*"}:
+            state_choice = "TODAS"
             break
-        print("Opção inválida. Informe uma das UFs listadas ou TODAS.")
+        state_uf = get_state_uf(state_choice)
+        if state_uf:
+            state_choice = state_uf
+            break
+        print("Opção inválida. Informe uma UF, um estado listado ou TODAS.")
 
-    if state_choice in {"TODAS", "TODOS", "*"}:
+    if state_choice == "TODAS":
         municipality_choice = input(
-            "Município opcional (formato UF/Nome, ex.: PA/Itaituba; Enter para todos): "
+            "Município opcional (UF/Nome ou Estado/Nome, ex.: "
+            "PA/Itaituba ou Pará/Itaituba; Enter para todos): "
         ).strip()
         if not municipality_choice:
             return None, None
         if "/" not in municipality_choice:
-            raise ValueError("Informe o município no formato UF/Nome.")
-        uf, name = (part.strip() for part in municipality_choice.split("/", 1))
-        uf = uf.upper()
-        if uf not in NORTH_STATES or not name:
-            raise ValueError("Informe uma UF da Região Norte e o nome do município.")
+            raise ValueError("Informe o município no formato UF/Nome ou Estado/Nome.")
+        state_name, name = (
+            part.strip() for part in municipality_choice.split("/", 1)
+        )
+        uf = get_state_uf(state_name)
+        if uf is None or not name:
+            raise ValueError(
+                "Informe uma UF ou estado da Região Norte e o nome do município."
+            )
     else:
         uf = state_choice
         name = input(
@@ -163,9 +181,12 @@ def buscar_focos(
         raise RuntimeError("Defina NASA_FIRMS_MAP_KEY no arquivo .env")
 
     if uf:
-        uf = uf.upper()
-        if uf not in NORTH_STATES:
-            raise ValueError(f"UF '{uf}' não pertence à Região Norte.")
+        state_name = uf
+        uf = get_state_uf(uf)
+        if uf is None:
+            raise ValueError(
+                f"Estado ou UF '{state_name}' não pertence à Região Norte."
+            )
         municipality_code = (
             get_municipality_code(uf, municipio) if municipio else None
         )
