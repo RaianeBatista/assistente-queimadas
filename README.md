@@ -205,6 +205,37 @@ As verificações automáticas cobrem termos esperados/proibidos e citações, m
 também conferem se os fatos-chave aparecem em frases citadas. Elas não
 substituem a revisão humana do significado da resposta.
 
+## Mapa rápido dos focos de calor
+
+Instale as dependências e execute a API a partir da raiz:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m uvicorn src.api:app --reload
+```
+
+A aplicação ficará disponível em `http://127.0.0.1:8000`. Na página principal,
+selecione uma UF e, opcionalmente, um município para ver os focos no mapa.
+Os dados vêm da NASA FIRMS para o satélite VIIRS NOAA-21 nos últimos dois dias.
+A exibição usa os limites oficiais do IBGE para não misturar municípios ou estados.
+Na mesma página, pergunte sobre os focos: o assistente consulta novamente a NASA
+com os filtros selecionados e usa o Groq para responder com base nesses dados.
+Configure `NASA_FIRMS_MAP_KEY`, `GROQ_API_KEY` e `GROQ_MODEL` no `.env`.
+As respostas não substituem alertas oficiais, e as coordenadas são exibidas
+somente para as detecções com maior FRP quando a pergunta pede localizações.
+
+Verifique o estado da aplicação:
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/health"
+```
+
+Consulte os dados diretamente em JSON:
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/fires?uf=PA&municipality=Itaituba"
+```
+
 
 .\.venv\Scripts\Activate.ps1
 python src\nasa_firms.py
